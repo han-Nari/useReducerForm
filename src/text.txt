@@ -1,0 +1,92 @@
+import React, { useReducer } from "react";
+
+const initialState = {
+  form: {
+    name: "",
+    email: "",
+    subs: false,
+  },
+  users: [],
+};
+
+const formReducer = (state, action) => {
+  switch (action.type) {
+    case "input_field":
+      return {
+        ...state,
+        form: {
+          ...state.form,
+          [action.field]: action.value,
+        },
+      };
+
+    case "add_user":
+      return {
+        ...state,
+        users: [...state.users, state.form],
+        form: { name: "", email: "", subs: false }, // reset form
+      };
+
+    default:
+      return state;
+  }
+};
+
+export default function LoginForm() {
+  const [state, dispatch] = useReducer(formReducer, initialState);
+
+  const onChangeInput = (e) => {
+    const { name, type, value, checked } = e.target;
+    dispatch({
+      type: "input_field",
+      field: name,
+      value: type === "checkbox" ? checked : value,
+    });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    dispatch({ type: "add_user" });
+  };
+
+  return (
+    <>
+      <form onSubmit={handleSubmit}>
+        <input
+          type="text"
+          name="name"
+          placeholder="Enter Name"
+          value={state.form.name}
+          onChange={onChangeInput}
+        />
+        <input
+          type="email"
+          name="email"
+          placeholder="Enter Email"
+          value={state.form.email}
+          onChange={onChangeInput}
+        />
+        <label>
+          <input
+            type="checkbox"
+            name="subs"
+            checked={state.form.subs}
+            onChange={onChangeInput}
+          />
+          Subscribe
+        </label>
+        <button type="submit">Submit</button>
+      </form>
+
+      <h3>Submitted Users:</h3>
+      <ul>
+        {state.users.map((user, index) => (
+          <li key={index}>
+            {user.name} ({user.email}) →{" "}
+            {user.subs ? "✅ Subscribed" : "❌ Not Subscribed"}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
